@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Consulte a temperatura, a umidade e o vento da sua cidade com dados da OpenWeatherMap."
+  >
+  <title>Weather App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="weather-card" aria-labelledby="appTitle">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M6 18h12a4 4 0 0 0 .3-8A6.5 6.5 0 0 0 5.8 8.5 4.8 4.8 0 0 0 6 18Z"/>
+            </svg>
+          </span>
+          <div>
+            <h1 id="appTitle">Weather App</h1>
+            <p>Consulte o clima da sua cidade</p>
+          </div>
+        </div>
+      </header>
+
+      <form class="search-box" id="searchForm" novalidate>
+        <label class="field-label" for="city">Cidade</label>
+        <div class="search-controls">
+          <div class="input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="6.5"/>
+              <path d="m16 16 4.5 4.5"/>
+            </svg>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              placeholder="Ex.: São Luís"
+              autocomplete="off"
+              maxlength="120"
+              aria-describedby="cityHint cityError"
+              required
+            >
+          </div>
+          <button type="submit" id="searchBtn">
+            <svg class="loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M20 12a8 8 0 1 1-8-8"/>
+            </svg>
+            <span class="button-text" id="buttonText">Pesquisar</span>
+          </button>
+        </div>
+        <p id="cityHint" class="field-hint">Você pode incluir o país: São Luís, BR.</p>
+        <p id="cityError" class="field-error" hidden></p>
+      </form>
+
+      <div
+        class="status-message sr-only"
+        id="statusMessage"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+
+      <section class="initial-weather" id="initialWeather" aria-labelledby="initialTitle">
+        <svg class="initial-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M6 18h12a4 4 0 0 0 .3-8A6.5 6.5 0 0 0 5.8 8.5 4.8 4.8 0 0 0 6 18Z"/>
+        </svg>
+        <h2 id="initialTitle">O clima começa com uma busca</h2>
+        <p>Digite uma cidade para ver a temperatura, a umidade e o vento agora.</p>
+      </section>
+
+      <section class="loading-weather" id="loadingWeather" aria-labelledby="loadingTitle" hidden>
+        <svg class="loading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M20 12a8 8 0 1 1-8-8"/>
+        </svg>
+        <h2 id="loadingTitle">Consultando o clima</h2>
+        <p id="loadingCity">Buscando as condições atuais da cidade.</p>
+      </section>
+
+      <p id="previousResultNotice" class="previous-result-notice" hidden></p>
+
+      <section
+        class="weather-box"
+        id="weatherBox"
+        aria-labelledby="cityName"
+        aria-busy="false"
+        hidden
+      >
+        <div class="weather-main">
+          <div class="location">
+            <svg class="location-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            <h2 id="cityName">Sua cidade</h2>
+          </div>
+          <div class="weather-visual">
+            <img id="icon" class="weather-icon" alt="" width="105" height="105" hidden>
+            <svg id="iconFallback" class="icon-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="8"/>
+              <path d="M12 11v5M12 8h.01"/>
+            </svg>
+          </div>
+          <div class="temperature">
+            <span id="temp">--</span>
+            <span class="degree">°C</span>
+          </div>
+          <p id="desc" class="description">Condições atuais</p>
+          <div class="weather-meta">
+            <p id="updateConfirmation" class="update-confirmation" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m5 12 4 4L19 6"/>
+              </svg>
+              <span>Consulta concluída</span>
+            </p>
+            <p id="weatherUpdated" class="weather-updated" hidden></p>
+          </div>
+        </div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <div class="info">
+          <div class="info-item">
+            <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 3c-2 3-6 7-6 11a6 6 0 0 0 12 0c0-4-4-8-6-11Z"/>
+            </svg>
+            <div>
+              <span id="humidity">--%</span>
+              <p>Umidade</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 1-2.5 2.5M4 16h6a3 3 0 1 1-3 3"/>
+            </svg>
+            <div>
+              <span id="wind">-- km/h</span>
+              <p>Vento</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Dados da OpenWeatherMap</p>
+      </footer>
+    </section>
+  </main>
+  <script src="./script.js"></script>
+</body>
+</html>
